@@ -1,201 +1,99 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#121212">
-    <title>Трекер привычек</title>
-    <link rel="manifest" href="manifest.json">
-    <style>
-        :root {
-            --bg: #121212;
-            --card: #1e1e1e;
-            --text: #e0e0e0;
-            --text-muted: #888888;
-            --accent: #bb86fc;
-            --success: #03dac6;
-            --border: #2c2c2c;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg); color: var(--text); padding: 20px 16px 80px; max-width: 500px; margin: 0 auto; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        h1 { font-size: 22px; font-weight: 600; }
-        .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 24px; background: var(--card); padding: 10px; border-radius: 14px; }
-        .day-btn { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 10px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; }
-        .day-btn.active { background: var(--accent); color: #000; font-weight: 600; }
-        .day-btn.today { border: 1px solid var(--accent); }
-        .day-name { font-size: 11px; margin-bottom: 4px; text-transform: uppercase; }
-        .day-num { font-size: 15px; }
-        .habit-list { display: flex; flex-direction: column; gap: 12px; }
-        .habit-card { background: var(--card); padding: 16px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); }
-        .habit-info { display: flex; flex-direction: column; gap: 4px; }
-        .habit-title { font-size: 16px; font-weight: 500; }
-        .habit-freq { font-size: 12px; color: var(--text-muted); }
-        .habit-actions { display: flex; align-items: center; gap: 12px; }
-        .check-btn { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--text-muted); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .check-btn.done { background: var(--success); border-color: var(--success); }
-        .check-btn.done::after { content: '✓'; color: #000; font-weight: bold; font-size: 16px; }
-        .del-btn { background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 4px; }
-        .fab { position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: #000; border: none; font-size: 28px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.4); cursor: pointer; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; padding: 16px; z-index: 100; }
-        .modal.open { display: flex; }
-        .modal-content { background: var(--card); padding: 20px; border-radius: 16px; width: 100%; max-width: 400px; }
-        .modal h2 { font-size: 18px; margin-bottom: 16px; }
-        input[type="text"] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; margin-bottom: 16px; outline: none; }
-        .days-selector { display: flex; justify-content: space-between; margin-bottom: 20px; }
-        .day-toggle { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; cursor: pointer; }
-        .day-toggle.selected { background: var(--accent); color: #000; border-color: var(--accent); font-weight: bold; }
-        .modal-btns { display: flex; justify-content: flex-end; gap: 10px; }
-        .btn { padding: 10px 16px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; }
-        .btn-cancel { background: transparent; color: var(--text-muted); }
-        .btn-save { background: var(--accent); color: #000; }
-        .empty-state { text-align: center; color: var(--text-muted); margin-top: 40px; font-size: 14px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#121212">
+<title>Трекер привычек</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#121212;--card:#1e1e1e;--text:#e0e0e0;--muted:#888;--accent:#bb86fc;--ok:#03dac6;--brd:#2c2c2c}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);padding:20px 16px 80px;max-width:500px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+h1{font-size:22px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:24px;background:var(--card);padding:10px;border-radius:14px}
+.dbtn{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:10px;border:none;background:transparent;color:var(--muted)}
+.dbtn.act{background:var(--accent);color:#000;font-weight:bold}
+.dbtn.tod{border:1px solid var(--accent)}
+.list{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);padding:16px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--brd)}
+.chk{width:32px;height:32px;border-radius:50%;border:2px solid var(--muted);background:transparent}
+.chk.done{background:var(--ok);border-color:var(--ok)}
+.fab{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--accent);color:#000;border:none;font-size:28px;font-weight:bold}
+.mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:16px}
+.mod.open{display:flex}
+.mcon{background:var(--card);padding:20px;border-radius:16px;width:100%;max-width:400px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--brd);background:var(--bg);color:var(--text);font-size:16px;margin:12px 0}
+.dsel{display:flex;justify-content:space-between;margin:12px 0 20px}
+.dtog{width:38px;height:38px;border-radius:50%;border:1px solid var(--brd);background:var(--bg);color:var(--text);font-size:12px}
+.dtog.sel{background:var(--accent);color:#000;font-weight:bold}
+.btn{padding:10px 16px;border-radius:10px;border:none;font-weight:bold}
+</style>
 </head>
 <body>
-
-    <header>
-        <h1>Привычки</h1>
-        <span id="current-month" style="color: var(--text-muted); font-size: 14px;"></span>
-    </header>
-
-    <div class="week-strip" id="week-strip"></div>
-    <div class="habit-list" id="habit-list"></div>
-
-    <button class="fab" onclick="openModal()">+</button>
-
-    <div class="modal" id="modal">
-        <div class="modal-content">
-            <h2>Новая привычка</h2>
-            <input type="text" id="habit-name" placeholder="Например: 10 английских слов">
-            <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">Дни выполнения:</div>
-            <div class="days-selector" id="days-selector">
-                <button type="button" class="day-toggle selected" data-day="1">Пн</button>
-                <button type="button" class="day-toggle selected" data-day="2">Вт</button>
-                <button type="button" class="day-toggle selected" data-day="3">Ср</button>
-                <button type="button" class="day-toggle selected" data-day="4">Чт</button>
-                <button type="button" class="day-toggle selected" data-day="5">Пт</button>
-                <button type="button" class="day-toggle selected" data-day="6">Сб</button>
-                <button type="button" class="day-toggle selected" data-day="0">Вс</button>
-            </div>
-            <div class="modal-btns">
-                <button class="btn btn-cancel" onclick="closeModal()">Отмена</button>
-                <button class="btn btn-save" onclick="saveHabit()">Добавить</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        let habits = JSON.parse(localStorage.getItem('habits_v1')) || [];
-        let logs = JSON.parse(localStorage.getItem('habit_logs_v1')) || {};
-        let selectedDate = new Date();
-        selectedDate.setHours(0, 0, 0, 0);
-
-        const dayNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-        const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-
-        function formatDateKey(date) {
-            return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
-        }
-
-        function renderWeek() {
-            const strip = document.getElementById('week-strip');
-            strip.innerHTML = '';
-            document.getElementById('current-month').textContent = monthNames[selectedDate.getMonth()];
-
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            const currentDay = selectedDate.getDay();
-            const diff = selectedDate.getDate() - currentDay + (currentDay === 0 ? -6 : 1);
-            const monday = new Date(selectedDate);
-            monday.setDate(diff);
-
-            for (let i = 0; i < 7; i++) {
-                const d = new Date(monday);
-                d.setDate(monday.getDate() + i);
-                
-                const btn = document.createElement('button');
-                btn.className = 'day-btn';
-                if (d.getTime() === selectedDate.getTime()) btn.classList.add('active');
-                if (d.getTime() === today.getTime()) btn.classList.add('today');
-
-                btn.innerHTML = '<span class="day-name">' + dayNames[d.getDay()] + '</span><span class="day-num">' + d.getDate() + '</span>';
-                btn.onclick = function() { selectedDate = d; renderWeek(); renderHabits(); };
-                strip.appendChild(btn);
-            }
-        }
-
-        function formatFrequency(days) {
-            if (days.length === 7) return 'Каждый день';
-            if (days.length === 5 && !days.includes(0) && !days.includes(6)) return 'По будням';
-            if (days.length === 2 && days.includes(0) && days.includes(6)) return 'По выходным';
-            const order =;
-            return order.filter(function(d) { return days.includes(d); }).map(function(d) { return dayNames[d]; }).join(', ');
-        }
-
-        function renderHabits() {
-            const list = document.getElementById('habit-list');
-            list.innerHTML = '';
-            const dayOfWeek = selectedDate.getDay();
-            const dateKey = formatDateKey(selectedDate);
-
-            const activeHabits = habits.filter(function(h) { return h.days.includes(dayOfWeek); });
-
-            if (activeHabits.length === 0) {
-                list.innerHTML = '<div class="empty-state">На этот день привычек не запланировано</div>';
-                return;
-            }
-
-            activeHabits.forEach(function(habit) {
-                const isDone = logs[dateKey] && logs[dateKey].includes(habit.id);
-                const card = document.createElement('div');
-                card.className = 'habit-card';
-                card.innerHTML = '<div class="habit-info"><span class="habit-title">' + habit.name + '</span><span class="habit-freq">' + formatFrequency(habit.days) + '</span></div><div class="habit-actions"><button class="check-btn ' + (isDone ? 'done' : '') + '" onclick="toggleHabit(\'' + habit.id + '\')"></button><button class="del-btn" onclick="deleteHabit(\'' + habit.id + '\')">×</button></div>';
-                list.appendChild(card);
-            });
-        }
-
-        function toggleHabit(id) {
-            const dateKey = formatDateKey(selectedDate);
-            if (!logs[dateKey]) logs[dateKey] = [];
-            
-            if (logs[dateKey].includes(id)) {
-                logs[dateKey] = logs[dateKey].filter(function(item) { return item !== id; });logs[dateKey] = logs[dateKey].filter(function(item) { return item !== id; });
-} else {
-logs[dateKey].push(id);
+<header><h1>Привычки</h1><span id="mon" style="color:var(--muted)"></span></header>
+<div class="week" id="wk"></div>
+<div class="list" id="ls"></div>
+<button class="fab" onclick="op()">+</button>
+<div class="mod" id="md"><div class="mcon">
+<h3>Новая привычка</h3>
+<input type="text" id="hn" placeholder="Например: Тренировка">
+<div class="dsel">
+<button type="button" class="dtog sel" data-d="1">Пн</button>
+<button type="button" class="dtog sel" data-d="2">Вт</button>
+<button type="button" class="dtog sel" data-d="3">Ср</button>
+<button type="button" class="dtog sel" data-d="4">Чт</button>
+<button type="button" class="dtog sel" data-d="5">Пт</button>
+<button type="button" class="dtog sel" data-d="6">Сб</button>
+<button type="button" class="dtog sel" data-d="0">Вс</button>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:10px">
+<button class="btn" style="background:transparent;color:var(--muted)" onclick="cl()">Отмена</button>
+<button class="btn" style="background:var(--accent);color:#000" onclick="sv()">Добавить</button>
+</div></div></div>
+<script>
+let hb=JSON.parse(localStorage.getItem('hb'))||new Array();
+let lg=JSON.parse(localStorage.getItem('lg'))||{};
+let sd=new Date();sd.setHours(0,0,0,0);
+const dn=new Array('Вс','Пн','Вт','Ср','Чт','Пт','Сб');
+const mn=new Array('Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь');
+function fk(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function rw(){
+const w=document.getElementById('wk');w.innerHTML='';
+document.getElementById('mon').textContent=mn[sd.getMonth()];
+const td=new Date();td.setHours(0,0,0,0);
+const cd=sd.getDay(),df=sd.getDate()-cd+(cd===0?-6:1),mo=new Date(sd);mo.setDate(df);
+for(let i=0;i<7;i++){
+const d=new Date(mo);d.setDate(mo.getDate()+i);
+const b=document.createElement('button');b.className='dbtn';
+if(d.getTime()===sd.getTime())b.classList.add('act');
+if(d.getTime()===td.getTime())b.classList.add('tod');
+b.innerHTML='<span style="font-size:11px">'+dn[d.getDay()]+'</span><span style="font-size:15px">'+d.getDate()+'</span>';
+b.onclick=function(){sd=d;rw();rh()};w.appendChild(b);
+}}
+function rh(){
+const l=document.getElementById('ls');l.innerHTML='';
+const dw=sd.getDay(),dk=fk(sd),ac=hb.filter(function(h){return h.d.includes(dw)});
+if(!ac.length){l.innerHTML='<div style="text-align:center;color:var(--muted);margin-top:40px">На этот день пусто</div>';return}
+ac.forEach(function(h){
+const ok=lg[dk]&&lg[dk].includes(h.id);
+const c=document.createElement('div');c.className='card';
+c.innerHTML='<div><div>'+h.n+'</div><div style="font-size:12px;color:var(--muted)">'+h.d.map(function(x){return dn[x]}).join(', ')+'</div></div><div style="display:flex;gap:12px;align-items:center"><button class="chk '+(ok?'done':'')+'" onclick="tg(\''+h.id+'\')">'+(ok?'✓':'')+'</button><button style="background:none;border:none;color:var(--muted);font-size:20px" onclick="dl(\''+h.id+'\')">×</button></div>';
+l.appendChild(c);
+})}
+function tg(id){const k=fk(sd);if(!lg[k])lg[k]=new Array();lg[k]=lg[k].includes(id)?lg[k].filter(function(x){return x!==id}):lg[k].concat(id);localStorage.setItem('lg',JSON.stringify(lg));rh()}
+function dl(id){if(confirm('Удалить?')){hb=hb.filter(function(x){return x.id!==id});localStorage.setItem('hb',JSON.stringify(hb));rh()}}
+document.querySelectorAll('.dtog').forEach(function(b){b.onclick=function(){b.classList.toggle('sel')}});
+function op(){document.getElementById('hn').value='';document.querySelectorAll('.dtog').forEach(function(b){b.classList.add('sel')});document.getElementById('md').classList.add('open')}
+function cl(){document.getElementById('md').classList.remove('open')}
+function sv(){
+const n=document.getElementById('hn').value.trim();if(!n)return;
+const d=Array.from(document.querySelectorAll('.dtog.sel')).map(function(b){return Number(b.dataset.d)});
+if(!d.length)return alert('Выбери дни');
+hb.push({id:String(Date.now()),n:n,d:d});localStorage.setItem('hb',JSON.stringify(hb));cl();rh();
 }
-localStorage.setItem('habit_logs_v1', JSON.stringify(logs));
-renderHabits();
-}
-function deleteHabit(id) {
-if (!confirm('Удалить эту привычку?')) return;
-habits = habits.filter(function(h) { return h.id !== id; });
-localStorage.setItem('habits_v1', JSON.stringify(habits));
-renderHabits();
-}
-document.querySelectorAll('.day-toggle').forEach(function(btn) {
-btn.onclick = function() { btn.classList.toggle('selected'); };
-});
-function openModal() {
-document.getElementById('habit-name').value = '';
-document.querySelectorAll('.day-toggle').forEach(function(b) { b.classList.add('selected'); });
-document.getElementById('modal').classList.add('open');
-}
-function closeModal() {
-document.getElementById('modal').classList.remove('open');
-}
-function saveHabit() {
-const name = document.getElementById('habit-name').value.trim();
-if (!name) return;
-const selectedDays = Array.from(document.querySelectorAll('.day-toggle.selected')).map(function(b) { return Number(b.dataset.day); });
-if (selectedDays.length === 0) return alert('Выбери хотя бы один день недели');
-habits.push({ id: Date.now().toString(), name: name, days: selectedDays });
-localStorage.setItem('habits_v1', JSON.stringify(habits));
-closeModal();
-renderHabits();
-}
-renderWeek();
-renderHabits();
-        
-
+rw();rh();
+</script>
+</body>
+</html>
