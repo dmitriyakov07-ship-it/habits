@@ -95,5 +95,6 @@ hb.push({id:String(Date.now()),n:n,d:d});localStorage.setItem('hb',JSON.stringif
 }
 rw();rh();
 </script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
 </html>
