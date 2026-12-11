@@ -161,5 +161,41 @@
             if (!logs[dateKey]) logs[dateKey] = [];
             
             if (logs[dateKey].includes(id)) {
-                logs[dateKey] = logs[dateKey].filter(function(item) { return item !== id; });
+                logs[dateKey] = logs[dateKey].filter(function(item) { return item !== id; });logs[dateKey] = logs[dateKey].filter(function(item) { return item !== id; });
+} else {
+logs[dateKey].push(id);
+}
+localStorage.setItem('habit_logs_v1', JSON.stringify(logs));
+renderHabits();
+}
+function deleteHabit(id) {
+if (!confirm('Удалить эту привычку?')) return;
+habits = habits.filter(function(h) { return h.id !== id; });
+localStorage.setItem('habits_v1', JSON.stringify(habits));
+renderHabits();
+}
+document.querySelectorAll('.day-toggle').forEach(function(btn) {
+btn.onclick = function() { btn.classList.toggle('selected'); };
+});
+function openModal() {
+document.getElementById('habit-name').value = '';
+document.querySelectorAll('.day-toggle').forEach(function(b) { b.classList.add('selected'); });
+document.getElementById('modal').classList.add('open');
+}
+function closeModal() {
+document.getElementById('modal').classList.remove('open');
+}
+function saveHabit() {
+const name = document.getElementById('habit-name').value.trim();
+if (!name) return;
+const selectedDays = Array.from(document.querySelectorAll('.day-toggle.selected')).map(function(b) { return Number(b.dataset.day); });
+if (selectedDays.length === 0) return alert('Выбери хотя бы один день недели');
+habits.push({ id: Date.now().toString(), name: name, days: selectedDays });
+localStorage.setItem('habits_v1', JSON.stringify(habits));
+closeModal();
+renderHabits();
+}
+renderWeek();
+renderHabits();
+        
 
